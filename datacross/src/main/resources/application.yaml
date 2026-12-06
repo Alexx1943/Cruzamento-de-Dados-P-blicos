@@ -1,3 +1,24 @@
 spring:
   application:
     name: datacross
+
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/datacross?createDatabaseIfNotExist=true
+    username: alex
+    password: 1234
+
+  jpa:
+    show-sql: true
+    hibernate:
+      format_sql: true
+      ddl-auto: update
+
+api:
+  portal-transparencia:
+    base_url: https://api.portaldatransparencia.gov.br/api-de-dados
+    token: ${PORTAL_TRANSPARENCIA_TOKEN}
+
+  brasil-api:
+    base_url: https://brasilapi.com.br/api
+    cnpj: /cnpj/v1/{cnpj}
