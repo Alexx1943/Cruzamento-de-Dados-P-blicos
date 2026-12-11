@@ -4,8 +4,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "api.portal-transparencia")
 public record PortalTranspaConfig(
-        String base_url,
-        String cnep_url,
-        String cepim_url,
+        String baseUrl,
+        String cnepUrl,
+        String cepimUrl,
+        String cpfCnpjUrl,
+        String licitacoesUrl,
         String token) {
 }

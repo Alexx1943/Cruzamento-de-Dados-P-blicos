@@ -2,7 +2,7 @@ package br.com.datacross.dto;
 
 import java.util.List;
 
-public record GetPortalTransparenciaApi(
+public record GetPortalTransparenciaApiCnep(
         Long id,
         String dataReferencia,
         String dataInicioSancao,

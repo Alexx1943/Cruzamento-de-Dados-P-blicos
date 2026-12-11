@@ -16,10 +16,20 @@ spring:
 
 api:
   portal-transparencia:
-    base_url: https://api.portaldatransparencia.gov.br/api-de-dados
-    cnep_url: /cnep
-    cepim_url: /cepim
+    base-url: https://api.portaldatransparencia.gov.br/api-de-dados
     token: ${PORTAL_TRANSPARENCIA_TOKEN}
+
+    renuncias-fiscais-empresas-habilitadas-beneficios-fiscais: /renuncias-fiscais-empresas-habilitadas-beneficios-fiscais
+    renuncias-fiscais-emoresas-imunes-isentas: /renuncias-fiscais-emoresas-imunes-isentas
+    pessoa-juridica: /pessoa-juridica
+    cpf-cnpj-url: /contratos/cpf-cnpj
+    renuncias-valor: renuncias-valor
+    orgaos-siafi-url: /orgaos-siafi
+    licitacoes-id: /licitacoes/{id}
+    contratos-url: /contratos
+    licitacoes-url: /licitacoes
+    cepim-url: /cepim
+    cnep-url: /cnep
 
   brasil-api:
     base_url: https://brasilapi.com.br/api

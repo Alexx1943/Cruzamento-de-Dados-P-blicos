@@ -23,7 +23,7 @@ public class RestClientConfig {
     public RestClient portalTransparenciaRestClient() {
 
         return RestClient.builder()
-                .baseUrl(portalTranspaConfig.base_url())
+                .baseUrl(portalTranspaConfig.baseUrl())
                 .defaultHeader("chave-api-dados", portalTranspaConfig.token())
                 .build();
     }
