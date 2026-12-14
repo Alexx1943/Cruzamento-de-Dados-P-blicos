@@ -1,6 +1,6 @@
 package br.com.datacross.controller;
 
-import br.com.datacross.dto.GetBrasilApi;
+import br.com.datacross.dto.GetBrasilApiCnpj;
 import br.com.datacross.service.BrasilApiService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,7 +16,7 @@ public class BrasilApiController {
     private final BrasilApiService service;
 
     @GetMapping("/{cnpj}")
-    public GetBrasilApi findCnpj(@PathVariable String cnpj) {
+    public GetBrasilApiCnpj findCnpj(@PathVariable String cnpj) {
 
         return service.fingCnpj(cnpj);
     }

@@ -3,12 +3,14 @@ package br.com.datacross.service;
 import br.com.datacross.config.PortalTranspaConfig;
 import br.com.datacross.config.RestClientConfig;
 import br.com.datacross.dto.GetPortalTransparenciaApiCnep;
+import br.com.datacross.dto.GetPortalTransparenciaApiContrato;
 import br.com.datacross.dto.GetPortalTransparenciaApiCpf_Cnpj;
 import br.com.datacross.dto.GetPortalTransparenciaApiLicitacao;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -66,5 +68,49 @@ public class PortalTransparenciaService {
                 .body(new ParameterizedTypeReference<List<GetPortalTransparenciaApiLicitacao>>() {
                 });
     }
+
+    public List<GetPortalTransparenciaApiContrato> findContrato(
+            String dataInicial,
+            String dataFinal,
+            String codigoOrgao,
+            Integer pagina) {
+
+        return portalTranspaConfig.portalTransparenciaRestClient()
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(portalTransparenciaRestClient.contratosUrl())
+                        .queryParam("dataInicial", dataInicial)
+                        .queryParam("dataFinal", dataFinal)
+                        .queryParam("codigoOrgao", codigoOrgao)
+                        .queryParam("pagina", pagina)
+                        .build())
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<GetPortalTransparenciaApiContrato>>() {
+                });
+    }
+
+    public List<GetPortalTransparenciaApiContrato> findTodosContratos(
+            String dataInicial,
+            String dataFinal,
+            String codigoOrgao) {
+
+        List<GetPortalTransparenciaApiContrato> todos = new ArrayList<>();
+        int pagina = 1;
+        final int maxPaginas = 200; // trava de segurança
+
+        while (pagina <= maxPaginas) {
+            var resultado = findContrato(dataInicial, dataFinal, codigoOrgao, pagina);
+
+            if (resultado == null || resultado.isEmpty()) {
+                break;
+            }
+
+            todos.addAll(resultado);
+            pagina++;
+        }
+
+        return todos;
+    }
+
 
 }

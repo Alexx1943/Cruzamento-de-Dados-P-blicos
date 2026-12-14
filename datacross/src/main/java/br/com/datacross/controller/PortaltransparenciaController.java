@@ -2,6 +2,7 @@ package br.com.datacross.controller;
 
 
 import br.com.datacross.dto.GetPortalTransparenciaApiCnep;
+import br.com.datacross.dto.GetPortalTransparenciaApiContrato;
 import br.com.datacross.dto.GetPortalTransparenciaApiCpf_Cnpj;
 import br.com.datacross.dto.GetPortalTransparenciaApiLicitacao;
 import br.com.datacross.service.PortalTransparenciaService;
@@ -44,5 +45,27 @@ public class PortaltransparenciaController {
         var response = service.findLicitacao(codigoOrgao, pagina, dataInicial, dataFinal);
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/contratos")
+    public ResponseEntity<List<GetPortalTransparenciaApiContrato>> findContrato(
+
+            @RequestParam String dataInicial,
+            @RequestParam String dataFinal,
+            @RequestParam String codigoOrgao,
+            @RequestParam Integer pagina) {
+
+        var response = service.findContrato(dataInicial, dataFinal, codigoOrgao, pagina);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/contratos/todos")
+    public ResponseEntity<List<GetPortalTransparenciaApiContrato>> findTodosContratos(
+            @RequestParam String dataInicial,
+            @RequestParam String dataFinal,
+            @RequestParam String codigoOrgao) {
+
+        return ResponseEntity.ok(service.findTodosContratos(dataInicial, dataFinal, codigoOrgao));
     }
 }

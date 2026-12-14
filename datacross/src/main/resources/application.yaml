@@ -14,20 +14,25 @@ spring:
       format_sql: true
       ddl-auto: update
 
+logging:
+  level:
+    org.springframework.web.client: DEBUG
+    org.springframework.http.client: DEBUG
+
 api:
   portal-transparencia:
     base-url: https://api.portaldatransparencia.gov.br/api-de-dados
     token: ${PORTAL_TRANSPARENCIA_TOKEN}
 
-    renuncias-fiscais-empresas-habilitadas-beneficios-fiscais: /renuncias-fiscais-empresas-habilitadas-beneficios-fiscais
-    renuncias-fiscais-emoresas-imunes-isentas: /renuncias-fiscais-emoresas-imunes-isentas
-    pessoa-juridica: /pessoa-juridica
+    renuncias-fiscais-empresas-habilitadas-beneficios-fiscais-url: /renuncias-fiscais-empresas-habilitadas-beneficios-fiscais
+    renuncias-fiscais-emoresas-imunes-isentas-url: /renuncias-fiscais-emoresas-imunes-isentas
+    pessoa-juridica-url: /pessoa-juridica
+    renuncias-valor-url: renuncias-valor
     cpf-cnpj-url: /contratos/cpf-cnpj
-    renuncias-valor: renuncias-valor
     orgaos-siafi-url: /orgaos-siafi
     licitacoes-id: /licitacoes/{id}
-    contratos-url: /contratos
     licitacoes-url: /licitacoes
+    contratos-url: /contratos
     cepim-url: /cepim
     cnep-url: /cnep
 
