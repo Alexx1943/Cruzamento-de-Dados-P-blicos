@@ -2,10 +2,10 @@ package br.com.datacross.service;
 
 import br.com.datacross.config.PortalTranspaConfig;
 import br.com.datacross.config.RestClientConfig;
-import br.com.datacross.dto.GetPortalTransparenciaApiCnep;
-import br.com.datacross.dto.GetPortalTransparenciaApiContrato;
-import br.com.datacross.dto.GetPortalTransparenciaApiCpf_Cnpj;
-import br.com.datacross.dto.GetPortalTransparenciaApiLicitacao;
+import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiCnep;
+import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiContrato;
+import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiCpf_Cnpj;
+import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiLicitacao;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;

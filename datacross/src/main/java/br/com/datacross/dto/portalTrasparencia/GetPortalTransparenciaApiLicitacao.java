@@ -1,5 +1,5 @@
 
-package br.com.datacross.dto;
+package br.com.datacross.dto.portalTrasparencia;
 
 public record GetPortalTransparenciaApiLicitacao(
         Long id,

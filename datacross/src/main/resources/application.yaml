@@ -34,6 +34,7 @@ api:
     licitacoes-url: /licitacoes
     contratos-url: /contratos
     cepim-url: /cepim
+    ceis-url: /ceis
     cnep-url: /cnep
 
   brasil-api:

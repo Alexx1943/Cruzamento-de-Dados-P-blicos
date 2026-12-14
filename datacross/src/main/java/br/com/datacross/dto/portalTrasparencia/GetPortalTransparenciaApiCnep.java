@@ -1,4 +1,4 @@
-package br.com.datacross.dto;
+package br.com.datacross.dto.portalTrasparencia;
 
 import java.util.List;
 
