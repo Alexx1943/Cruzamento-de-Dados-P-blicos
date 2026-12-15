@@ -8,6 +8,7 @@ public record PortalTranspaConfig(
         String token,
 
         String cnepUrl,
+        String ceisUrl,
         String cepimUrl,
         String cpfCnpjUrl,
         String licitacoesUrl,
@@ -15,6 +16,7 @@ public record PortalTranspaConfig(
         String orgaosSiafiUrl,
         String renunciasValorUrl,
         String pessoaJuridicaUrl,
+        String acordosLenienciaUrl,
         String renunciasFiscaisEmoresasImunesIsentasUrl,
         String renunciasFiscaisEmpresasHabilitadasBeneficiosFiscaisUrl) {
 }

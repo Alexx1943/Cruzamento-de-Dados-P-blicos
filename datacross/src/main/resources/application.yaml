@@ -26,6 +26,7 @@ api:
 
     renuncias-fiscais-empresas-habilitadas-beneficios-fiscais-url: /renuncias-fiscais-empresas-habilitadas-beneficios-fiscais
     renuncias-fiscais-emoresas-imunes-isentas-url: /renuncias-fiscais-emoresas-imunes-isentas
+    acordos-leniencia-url: /acordos-leniencia
     pessoa-juridica-url: /pessoa-juridica
     renuncias-valor-url: renuncias-valor
     cpf-cnpj-url: /contratos/cpf-cnpj

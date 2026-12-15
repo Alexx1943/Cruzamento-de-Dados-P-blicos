@@ -1,10 +1,7 @@
 package br.com.datacross.controller;
 
 
-import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiCnep;
-import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiContrato;
-import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiCpf_Cnpj;
-import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiLicitacao;
+import br.com.datacross.dto.portalTrasparencia.*;
 import br.com.datacross.service.PortalTransparenciaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,9 +17,9 @@ public class PortaltransparenciaController {
     private final PortalTransparenciaService service;
 
     @GetMapping("{cnpj}")
-    public ResponseEntity<List<GetPortalTransparenciaApiCnep>> findCnpj(@PathVariable String cnpj) {
+    public ResponseEntity<List<GetPortalTransparenciaApiCnep>> findCnep(@PathVariable String cnpj) {
 
-        var response = service.findCnpj(cnpj);
+        var response = service.findCnep(cnpj);
 
         return ResponseEntity.ok(response);
     }
@@ -30,7 +27,7 @@ public class PortaltransparenciaController {
     @GetMapping("/contrato_com_governo/{cnpj}")
     public ResponseEntity<List<GetPortalTransparenciaApiCpf_Cnpj>> findContratoGoverno(@PathVariable String cnpj) {
 
-        var response = service.findContratoGoverno(cnpj);
+        var response = service.findCpf_Cnpj(cnpj);
 
         return ResponseEntity.ok(response);
     }
@@ -66,6 +63,50 @@ public class PortaltransparenciaController {
             @RequestParam String dataFinal,
             @RequestParam String codigoOrgao) {
 
-        return ResponseEntity.ok(service.findTodosContratos(dataInicial, dataFinal, codigoOrgao));
+        var response = service.findTodosContratos(dataInicial, dataFinal, codigoOrgao);
+
+        return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/cies")
+    public ResponseEntity<List<GetPortalTransparenciaApiCeis>> findCies(
+            @RequestParam String cnpj,
+            @RequestParam String nomeSancionado,
+            @RequestParam String orgaoSancionador,
+            @RequestParam String dataInicialSancao,
+            @RequestParam String dataFinalSancao,
+            @RequestParam Integer pagina) {
+
+        var response = service.findCeis(
+                cnpj,
+                nomeSancionado,
+                orgaoSancionador,
+                dataInicialSancao,
+                dataFinalSancao,
+                pagina);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/findAcordosLeniencia")
+    public ResponseEntity<List<GetPortalTransparenciaApiAcordosLeniencia>> findAcordosLeniencia(
+            @RequestParam String cnpjSancionado,
+            @RequestParam String nomeSancionado,
+            @RequestParam String situacao,
+            @RequestParam String dataInicialSancao,
+            @RequestParam String dataFinalSancao,
+            @RequestParam Integer pagina
+    ) {
+
+        var response = service.findAcordosLeniencia(
+                cnpjSancionado,
+                nomeSancionado,
+                situacao,
+                dataInicialSancao,
+                dataFinalSancao,
+                pagina);
+
+        return ResponseEntity.ok(response);
+    }
+
 }

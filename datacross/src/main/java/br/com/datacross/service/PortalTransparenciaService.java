@@ -2,10 +2,7 @@ package br.com.datacross.service;
 
 import br.com.datacross.config.PortalTranspaConfig;
 import br.com.datacross.config.RestClientConfig;
-import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiCnep;
-import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiContrato;
-import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiCpf_Cnpj;
-import br.com.datacross.dto.portalTrasparencia.GetPortalTransparenciaApiLicitacao;
+import br.com.datacross.dto.portalTrasparencia.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
@@ -21,7 +18,7 @@ public class PortalTransparenciaService {
     private final RestClientConfig portalTranspaConfig;
 
 
-    public List<GetPortalTransparenciaApiCnep> findCnpj(String cnpj) {
+    public List<GetPortalTransparenciaApiCnep> findCnep(String cnpj) {
 
         return portalTranspaConfig.portalTransparenciaRestClient()
                 .get()
@@ -35,7 +32,7 @@ public class PortalTransparenciaService {
                 );
     }
 
-    public List<GetPortalTransparenciaApiCpf_Cnpj> findContratoGoverno(String cnpj) {
+    public List<GetPortalTransparenciaApiCpf_Cnpj> findCpf_Cnpj(String cnpj) {
 
         return portalTranspaConfig.portalTransparenciaRestClient()
                 .get()
@@ -111,6 +108,55 @@ public class PortalTransparenciaService {
 
         return todos;
     }
+
+    public List<GetPortalTransparenciaApiCeis> findCeis(
+            String cnpj,
+            String nomeSancionado,
+            String orgaoSancionador,
+            String dataInicialSancao,
+            String dataFinalSancao,
+            Integer pagina) {
+
+        return portalTranspaConfig.portalTransparenciaRestClient()
+                .get()
+                .uri(uriBuilder -> uriBuilder.path(portalTransparenciaRestClient.ceisUrl())
+                        .queryParam("CNPJ: ", cnpj)
+                        .queryParam("Nome sancionado: ", nomeSancionado)
+                        .queryParam("Orgao sancionador: ", orgaoSancionador)
+                        .queryParam("Data inicial sanção: ", dataInicialSancao)
+                        .queryParam("Data final sanção: ", dataFinalSancao)
+                        .queryParam("Página", pagina)
+                        .build())
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<GetPortalTransparenciaApiCeis>>() {
+                });
+    }
+
+    public List<GetPortalTransparenciaApiAcordosLeniencia> findAcordosLeniencia(
+            String cnpjSancionado,
+            String nomeSancionado,
+            String situacao,
+            String dataInicialSancao,
+            String dataFinalSancao,
+            Integer pagina
+    ) {
+
+        return portalTranspaConfig.portalTransparenciaRestClient()
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(portalTransparenciaRestClient.acordosLenienciaUrl())
+                        .queryParam("cnpjSancionado", cnpjSancionado)
+                        .queryParam("nomeSancionado", nomeSancionado)
+                        .queryParam("situacao", situacao)
+                        .queryParam("dataInicialSancao", dataInicialSancao)
+                        .queryParam("dataFinalSancao", dataFinalSancao)
+                        .queryParam("pagina", pagina)
+                        .build())
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<GetPortalTransparenciaApiAcordosLeniencia>>() {
+                });
+    }
+
 
 
 }
