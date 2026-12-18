@@ -2,6 +2,8 @@ spring:
   application:
     name: datacross
 
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
 
   datasource:
     url: jdbc:mysql://localhost:3306/datacross?createDatabaseIfNotExist=true
@@ -11,8 +13,10 @@ spring:
   jpa:
     show-sql: true
     hibernate:
-      format_sql: true
       ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
 
 logging:
   level:
@@ -25,13 +29,13 @@ api:
     token: ${PORTAL_TRANSPARENCIA_TOKEN}
 
     renuncias-fiscais-empresas-habilitadas-beneficios-fiscais-url: /renuncias-fiscais-empresas-habilitadas-beneficios-fiscais
-    renuncias-fiscais-emoresas-imunes-isentas-url: /renuncias-fiscais-emoresas-imunes-isentas
+    renuncias-fiscais-empresas-imunes-isentas-url: /renuncias-fiscais-empresas-imunes-isentas
     acordos-leniencia-url: /acordos-leniencia
     pessoa-juridica-url: /pessoa-juridica
-    renuncias-valor-url: renuncias-valor
+    renuncias-valor-url: /renuncias-valor
     cpf-cnpj-url: /contratos/cpf-cnpj
     orgaos-siafi-url: /orgaos-siafi
-    licitacoes-id: /licitacoes/{id}
+    licitacao-por-id-url: /licitacoes/{id}
     licitacoes-url: /licitacoes
     contratos-url: /contratos
     cepim-url: /cepim
@@ -39,5 +43,5 @@ api:
     cnep-url: /cnep
 
   brasil-api:
-    base_url: https://brasilapi.com.br/api
-    cnpj: /cnpj/v1/{cnpj}
+    base-url: https://brasilapi.com.br/api
+    cnpj-url: /cnpj/v1/{cnpj}
