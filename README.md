@@ -3,7 +3,9 @@
 > Reúna, em uma única consulta, informações que hoje estão espalhadas por vários portais do governo, sobre empresas e sobre a atuação de figuras públicas.
 
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
-![Java](https://img.shields.io/badge/Java-Spring%20Boot-green)
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4-green)
+![MySQL](https://img.shields.io/badge/MySQL-banco-blue)
 
 ---
 
@@ -92,38 +94,91 @@ flowchart TD
 
 ## 🛠️ Tecnologias
 
-- **Java 21** + **Spring Boot**
-- **Spring Web / RestClient** para consumir as APIs
-- **Spring Data JPA** + **PostgreSQL** para persistência e cache das consultas
-- **Docker Compose** para subir o banco
+- **Java 21** + **Spring Boot 4**
+- **Spring Web MVC / RestClient** para expor a API e consumir as APIs públicas
+- **Spring Data JPA** + **MySQL** para persistência e cache das consultas
+- **springdoc-openapi (Swagger UI)** para documentar e testar os endpoints
+- **Lombok** para reduzir código repetitivo
+- **Maven multi-módulo** para organizar o projeto em módulos
 - **Spring Batch** (opcional, no futuro) para importar os arquivos do TSE e fazer atualizações em lote
+
+---
+
+## 📁 Estrutura do projeto
+
+```
+Cruzamento-de-Dados-P-blicos/
+├── pom.xml              # agregador: lista os módulos
+├── parent-project/
+│   └── pom.xml          # pai: versão do Java, dependências e plugins comuns
+├── datacross/           # módulo Empresas (aplicação Spring Boot)
+│   └── src/main/java/br/com/datacross/
+│       ├── config/      # RestClient e propriedades das APIs
+│       ├── controller/  # endpoints REST e documentação do Swagger
+│       ├── dto/         # records que representam as respostas das APIs
+│       └── service/     # chamadas às APIs públicas
+├── .env.example         # modelo das variáveis de ambiente
+└── README.md
+```
 
 ---
 
 ## ⚙️ Configuração
 
-As chaves de acesso **não devem ser colocadas no código**. Configure-as como variáveis de ambiente:
+As chaves de acesso e as credenciais do banco **não ficam no código**. Elas são lidas de um arquivo `.env` na raiz do projeto, que está no `.gitignore` e nunca vai para o repositório.
+
+Copie o modelo e preencha os valores:
 
 ```bash
-export TRANSPARENCIA_API_KEY=sua-chave-do-portal-da-transparencia
-export DATAJUD_API_KEY=chave-publica-vigente-do-datajud
+cp .env.example .env
 ```
 
+```properties
+PORTAL_TRANSPARENCIA_TOKEN=sua-chave-do-portal-da-transparencia
+DATABASE_USERNAME=seu-usuario-do-mysql
+DATABASE_PASSWORD=sua-senha-do-mysql
+```
+
+A aplicação carrega esse arquivo automaticamente pelo `spring.config.import` do `application.yaml`, tanto rodando da raiz quanto de dentro do módulo.
+
 - **Portal da Transparência:** solicite a chave em [portaldatransparencia.gov.br/api-de-dados](https://portaldatransparencia.gov.br/api-de-dados). É preciso ter conta Gov.br nível Prata/Ouro ou login com autenticação em dois fatores.
-- **DataJud:** copie a chave vigente da [wiki do CNJ](https://datajud-wiki.cnj.jus.br/api-publica/acesso). O CNJ pode trocá-la a qualquer momento.
+- **DataJud** (integração planejada): a chave pública vigente fica na [wiki do CNJ](https://datajud-wiki.cnj.jus.br/api-publica/acesso). O CNJ pode trocá-la a qualquer momento.
 
 ---
 
 ## 🚀 Como executar
 
-> 🚧 Em construção. As instruções serão completadas conforme o projeto avança.
+### Pré-requisitos
+
+- Java 21
+- Maven 3.9+ (ou o Maven Wrapper incluído no módulo `datacross`)
+- MySQL rodando em `localhost:3306` (o banco `datacross` é criado automaticamente na primeira execução)
+
+### Passos
 
 ```bash
-git clone https://github.com/<seu-usuario>/<nome-do-repositorio>.git
-cd <nome-do-repositorio>
-docker compose up -d      # sobe o PostgreSQL
-./mvnw spring-boot:run    # inicia a aplicação
+git clone https://github.com/Alexx1943/Cruzamento-de-Dados-P-blicos.git
+cd Cruzamento-de-Dados-P-blicos
+cp .env.example .env          # depois preencha os valores
+mvn clean install -DskipTests # compila todos os módulos
+cd datacross
+./mvnw spring-boot:run        # inicia a aplicação na porta 8080
 ```
+
+Com a aplicação no ar, a documentação interativa fica em **http://localhost:8080/swagger-ui.html**.
+
+### Endpoints disponíveis
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `GET` | `/brasilApis/{cnpj}` | Dados cadastrais e quadro societário da empresa (BrasilAPI) |
+| `GET` | `/transparencias/{cnpj}` | Sanções da empresa no CNEP |
+| `GET` | `/transparencias/contrato_com_governo/{cnpj}` | Contratos da empresa com o governo federal |
+| `GET` | `/transparencias/cies` | Sanções no CEIS, com filtros |
+| `GET` | `/transparencias/findAcordosLeniencia` | Acordos de leniência, com filtros |
+| `GET` | `/transparencias/licitacoes` | Licitações de um órgão em um período |
+| `GET` | `/transparencias/contratos` | Contratos de um órgão em um período (paginado) |
+| `GET` | `/transparencias/contratos/todos` | Todos os contratos de um órgão em um período |
 
 ### Endpoints planejados
 
@@ -151,9 +206,11 @@ Exemplo de resposta do módulo de empresas:
 ## 🗺️ Roadmap
 
 ### Módulo 1: Empresas
-- [ ] Consulta de CNPJ na BrasilAPI e persistência no PostgreSQL
-- [ ] Integração com o Portal da Transparência: contratos
-- [ ] Integração com o Portal da Transparência: sanções (CEIS e CNEP)
+- [x] Consulta de CNPJ na BrasilAPI
+- [ ] Persistência das consultas no MySQL
+- [x] Integração com o Portal da Transparência: contratos e licitações
+- [x] Integração com o Portal da Transparência: sanções (CEIS e CNEP) e acordos de leniência
+- [ ] Tratamento global de erros
 - [ ] Integração com o DataJud a partir dos números de processo das sanções
 - [ ] Relatório consolidado com alertas
 
