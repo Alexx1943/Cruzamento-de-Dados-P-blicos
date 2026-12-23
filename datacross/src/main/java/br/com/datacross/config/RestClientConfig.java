@@ -16,7 +16,7 @@ public class RestClientConfig {
     @Bean(name = "brasilApiRestClient")
     public RestClient.Builder brasilApiRestClient() {
 
-        return RestClient.builder().baseUrl(brasilApiConfig.base_url() + brasilApiConfig.cnpj());
+        return RestClient.builder().baseUrl(brasilApiConfig.baseUrl());
     }
 
     @Bean(name = "portalTransparenciaRestClient")

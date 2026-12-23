@@ -1,24 +1,28 @@
 package br.com.datacross.service;
 
 import br.com.datacross.config.BrasilApiConfig;
+import br.com.datacross.config.RestClientConfig;
 import br.com.datacross.dto.GetBrasilApiCnpj;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 
 @Service
 @RequiredArgsConstructor
 public class BrasilApiService {
 
     private final BrasilApiConfig brasilApi;
-    private final RestClient.Builder brasilApiRestClient;
+    private final RestClientConfig brasilApiRestClient;
 
     public GetBrasilApiCnpj fingCnpj(String cnpj) {
 
-        return brasilApiRestClient.build()
+        return brasilApiRestClient.brasilApiRestClient().build()
                 .get()
-                .uri(brasilApi.base_url() + brasilApi.cnpj(), cnpj)
+                .uri(uriBuilder -> uriBuilder
+                        .path(brasilApi.cnpjUrl())
+                        .build(cnpj))
                 .retrieve()
                 .body(GetBrasilApiCnpj.class);
+
     }
+
 }
