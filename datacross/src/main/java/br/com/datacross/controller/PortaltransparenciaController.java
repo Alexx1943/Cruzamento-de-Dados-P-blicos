@@ -18,7 +18,7 @@ public class PortaltransparenciaController implements PortalTransparenciaDoc {
     private final PortalTransparenciaService service;
 
 
-    @GetMapping(value = "{cnpj}")
+    @GetMapping(value = "/findCnep/{cnpj}")
     public ResponseEntity<List<GetPortalTransparenciaApiCnep>> findCnep(@PathVariable String cnpj) {
 
         var response = service.findCnep(cnpj);
@@ -26,10 +26,12 @@ public class PortaltransparenciaController implements PortalTransparenciaDoc {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping(value = "/contrato_com_governo/{cnpj}")
-    public ResponseEntity<List<GetPortalTransparenciaApiCpf_Cnpj>> findContratoGoverno(@PathVariable String cnpj) {
+    @GetMapping(value = "/findCpf_Cnpj")
+    public ResponseEntity<List<GetPortalTransparenciaApiCpf_Cnpj>> findCpf_Cnpj(
+            @RequestParam String cnpj,
+            @RequestParam Integer paginas) {
 
-        var response = service.findCpf_Cnpj(cnpj);
+        var response = service.findCpf_Cnpj(cnpj, paginas);
 
         return ResponseEntity.ok(response);
     }
@@ -76,16 +78,14 @@ public class PortaltransparenciaController implements PortalTransparenciaDoc {
             @RequestParam String nomeSancionado,
             @RequestParam String orgaoSancionador,
             @RequestParam String dataInicialSancao,
-            @RequestParam String dataFinalSancao,
-            @RequestParam Integer pagina) {
+            @RequestParam String dataFinalSancao) {
 
         var response = service.findCeis(
                 cnpj,
                 nomeSancionado,
                 orgaoSancionador,
                 dataInicialSancao,
-                dataFinalSancao,
-                pagina);
+                dataFinalSancao);
 
         return ResponseEntity.ok(response);
     }

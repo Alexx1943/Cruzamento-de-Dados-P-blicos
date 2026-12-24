@@ -41,8 +41,8 @@ public interface PortalTransparenciaDoc {
                             content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema =  @Schema(implementation = GetPortalTransparenciaApiCpf_Cnpj.class)))
                     )}
     )
-    ResponseEntity<List<GetPortalTransparenciaApiCpf_Cnpj>> findContratoGoverno(
-          String cnpj
+    ResponseEntity<List<GetPortalTransparenciaApiCpf_Cnpj>> findCpf_Cnpj(
+          String cnpj, Integer paginas
     );
 
     @Operation(
@@ -108,8 +108,7 @@ public interface PortalTransparenciaDoc {
             String nomeSancionado,
             String orgaoSancionador,
             String dataInicialSancao,
-            String dataFinalSancao,
-            Integer pagina
+            String dataFinalSancao
     );
 
     @Operation(

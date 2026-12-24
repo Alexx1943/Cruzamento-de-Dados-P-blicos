@@ -21,4 +21,6 @@ public class BrasilApiController {
 
         return service.fingCnpj(cnpj);
     }
+
+
 }
