@@ -29,7 +29,8 @@ public interface PortalTransparenciaDoc {
                     )}
     )
     ResponseEntity<List<GetPortalTransparenciaApiCnep>> findCnep(
-             String cnpj
+             String cnpj,
+             Integer paginas
     );
 
     @Operation(

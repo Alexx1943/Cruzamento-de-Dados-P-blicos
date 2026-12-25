@@ -28,17 +28,8 @@ api:
     base-url: https://api.portaldatransparencia.gov.br/api-de-dados
     token: ${PORTAL_TRANSPARENCIA_TOKEN}
 
-    renuncias-fiscais-empresas-habilitadas-beneficios-fiscais-url: /renuncias-fiscais-empresas-habilitadas-beneficios-fiscais
-    renuncias-fiscais-empresas-imunes-isentas-url: /renuncias-fiscais-empresas-imunes-isentas
     acordos-leniencia-url: /acordos-leniencia
-    pessoa-juridica-url: /pessoa-juridica
-    renuncias-valor-url: /renuncias-valor
     cpf-cnpj-url: /contratos/cpf-cnpj
-    orgaos-siafi-url: /orgaos-siafi
-    licitacao-por-id-url: /licitacoes/{id}
-    licitacoes-url: /licitacoes
-    contratos-url: /contratos
-    cepim-url: /cepim
     ceis-url: /ceis
     cnep-url: /cnep
 
