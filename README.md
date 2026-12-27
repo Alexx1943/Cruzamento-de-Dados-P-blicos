@@ -1,6 +1,6 @@
 # 🔎 Cruzamento de Dados Públicos
 
-> Reúna, em uma única consulta, informações que hoje estão espalhadas por vários portais do governo, sobre empresas e sobre a atuação de figuras públicas.
+> Digite um ticker da B3 e descubra o que os dados públicos dizem sobre a empresa por trás dele, muito além da cotação.
 
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
 ![Java](https://img.shields.io/badge/Java-21-orange)
@@ -9,76 +9,104 @@
 
 ## 📌 Sobre o projeto
 
-Os dados públicos brasileiros são abundantes, mas espalhados. O cadastro das empresas fica na Receita Federal, os contratos e as sanções no Portal da Transparência, os processos nos tribunais, os gastos parlamentares na Câmara e no Senado, e as candidaturas no TSE. Para ter uma visão completa, é preciso consultar cada fonte separadamente e juntar tudo à mão.
+As plataformas de mercado respondem bem a perguntas sobre o **ativo**: cotação, dividendos, indicadores, balanços. Mas elas não contam se a **empresa** por trás do ticker tem contratos com o governo, já foi sancionada, firmou acordo de leniência ou responde a processos ligados a essas sanções.
 
-Este projeto automatiza esse trabalho: consulta APIs públicas, cruza as informações e gera relatórios consolidados.
+Essas informações são públicas, mas estão em portais diferentes, em formatos diferentes, e **nenhum deles aponta para o outro**. O Portal da Transparência não sabe o que é `BRKM5`, e a bolsa não publica as sanções da CGU.
 
-O projeto é organizado em módulos, cada um focado em um tipo de entidade:
+Este projeto constrói essa ponte. A partir de um ticker, ele identifica a empresa, consulta várias fontes públicas, liga os registros encontrados e entrega uma pesquisa aprofundada, com a fonte de cada informação.
 
-| Módulo | Pergunta que responde | Situação |
-|---|---|---|
-| 🏢 **Empresas** | "Esta empresa tem contratos com o governo, aparece em cadastros de sanções e responde a processos ligados a elas?" | Em desenvolvimento |
-| 🏛️ **Figuras públicas** | "Como este parlamentar usa a verba pública, quem financiou sua campanha e há empresas ligadas a ele que contratam com o governo?" | Planejado |
+### Inspiração
+
+A ideia vem de plataformas de integração de dados como as da **Palantir**, que organizam bases isoladas em uma **ontologia**: em vez de tabelas soltas, há objetos (empresa, contrato, sanção) e relações entre eles. Aqui, o mesmo conceito é aplicado em escala de estudo e somente a dados públicos brasileiros. O projeto não tem vínculo com a Palantir.
 
 ### Casos de uso
 
-- Verificar fornecedores antes de fechar negócio
-- Apoiar análises de compliance
-- Controle social e fiscalização do uso de recursos públicos
-- Estudo e pesquisa sobre contratações públicas e atividade parlamentar
+- Pesquisar uma empresa listada além dos indicadores financeiros
+- Conhecer a relação de uma companhia com o setor público
+- Apoiar análises de compliance e governança
+- Estudar integração de dados e contratações públicas
 
-## 🏢 Módulo 1: Empresas
+## 🧭 Como funciona
 
-Todas as consultas partem do **CNPJ** da empresa.
+O ticker é a porta de entrada, e o **CNPJ** é a chave que liga o mercado financeiro às bases do governo.
 
-**Já implementado**
+```mermaid
+flowchart LR
+    T["Ticker<br/>ex.: BRKM5"] --> B["Dados de mercado<br/>do ativo"]
+    B --> C{"CNPJ<br/>da empresa"}
+    C --> R["BrasilAPI<br/>cadastro e sócios"]
+    C --> P["Portal da Transparência<br/>contratos, sanções, leniência"]
+    C --> V["CVM<br/>documentos da companhia"]
+    P --> D["DataJud<br/>processos das sanções"]
+    R --> X["Cruzamento"]
+    P --> X
+    V --> X
+    D --> X
+    B --> X
+    X --> F["Relatório do ticker<br/>fatos, ligações e fontes"]
+```
 
-1. **Cadastro:** busca os dados da empresa e o quadro societário na BrasilAPI.
-2. **Contratos:** lista os contratos da empresa com o governo federal.
-3. **Sanções:** verifica se a empresa aparece no CEIS (empresas inidôneas e suspensas) ou no CNEP (empresas punidas pela Lei Anticorrupção).
-4. **Acordos de leniência:** verifica se a empresa participa de algum acordo.
+1. **Identificar:** a partir do ticker, obtém os dados do ativo e o CNPJ da empresa.
+2. **Enriquecer:** usa o CNPJ para consultar as demais fontes.
+3. **Ligar:** relaciona os registros e classifica cada ligação.
+4. **Apresentar:** gera um relatório com os fatos, as ligações e a origem de cada dado.
 
-**Próximas etapas**
+## 🔗 O cruzamento
 
-5. **Consolidação:** junta tudo em um relatório e gera alertas como "empresa com contrato ativo e sanção vigente".
-6. **Processos:** para cada sanção que informa um número de processo judicial, consulta o andamento no DataJud.
+As fontes não trazem uma correlação explícita entre si. Por isso, toda ligação criada pelo sistema informa **como** foi feita e **quão forte** ela é:
 
-## 🏛️ Módulo 2: Figuras públicas
+| Tipo | Como é feita | Exemplo |
+|---|---|---|
+| 🟢 **Direta** | Os dois registros têm o mesmo identificador oficial | O CNPJ do ticker é o mesmo que aparece na sanção |
+| 🟡 **Derivada** | A ligação passa por um intermediário | O contrato é de uma filial, com a mesma raiz de CNPJ (8 primeiros dígitos) |
+| ⚪ **Contextual** | Os registros só compartilham período ou setor | Uma sanção foi publicada na mesma semana de uma queda na cotação |
 
-> Módulo planejado, ainda não implementado.
+⚠️ Uma ligação contextual **não indica causa**. Ela aparece como ponto de partida para investigação, nunca como conclusão.
 
-A partir do **identificador oficial** de um parlamentar ou candidato (nunca apenas pelo nome, para evitar confusão com homônimos), o sistema:
+### Modelo de objetos
 
-1. **Mandato:** busca dados do parlamentar, votações e proposições nas APIs da Câmara ou do Senado.
-2. **Gastos:** lista as despesas da cota parlamentar (CEAP), com fornecedores, valores e datas.
-3. **Campanha:** consulta no TSE os bens declarados e as doações recebidas.
-4. **Cruzamento com o Módulo 1:** verifica se os fornecedores pagos com a cota parlamentar ou os doadores de campanha são empresas com contratos públicos ou sanções.
-5. **Consolidação:** gera um relatório com os fatos encontrados e suas fontes.
+| Objeto | Identificador | Relações |
+|---|---|---|
+| Ativo | Ticker | é emitido por → Empresa |
+| Empresa | CNPJ | tem → Sócios, Contratos, Sanções, Acordos, Documentos |
+| Contrato | ID no Portal da Transparência | é firmado com → Órgão público |
+| Sanção | ID no CEIS/CNEP | é aplicada por → Órgão público; pode citar → Processo |
+| Acordo de leniência | ID no Portal da Transparência | é firmado com → Órgão público |
+| Processo | Número CNJ | é citado em → Sanção |
 
-💡 **Inspiração:** a [Operação Serenata de Amor](https://github.com/okfn-brasil/serenata-de-amor) é um projeto open source brasileiro que usou ciência de dados para analisar os gastos da cota parlamentar e apontar reembolsos suspeitos.
+### Perguntas que o cruzamento deve responder
+
+- A empresa deste ticker tem contrato vigente com o governo e sanção ativa ao mesmo tempo?
+- Quanto ela recebe em contratos federais, comparado à sua receita?
+- Suas filiais aparecem em cadastros de sanções?
+- Que fatos públicos ocorreram perto de uma variação forte na cotação?
 
 ## 🌐 Fontes de dados
 
-| API | Dados utilizados | Módulo | Oficial? | Autenticação | Integração |
-|---|---|---|---|---|---|
-| BrasilAPI | Cadastro de CNPJ, CNAE, quadro societário | Empresas | Não (comunitária, espelha a Receita Federal) | Nenhuma | ✅ Pronta |
-| Portal da Transparência (CGU) | Contratos, sanções (CEIS/CNEP), acordos de leniência | Empresas | Sim | Chave gratuita via conta Gov.br | ✅ Pronta |
-| API Pública do DataJud (CNJ) | Metadados e movimentações de processos | Empresas | Sim | Chave pública (wiki do CNJ) | 🔜 Planejada |
-| Dados Abertos da Câmara | Deputados, cota parlamentar, votações, proposições | Figuras públicas | Sim | Nenhuma | 🔜 Planejada |
-| Dados Abertos do Senado | Senadores, votações, despesas | Figuras públicas | Sim | Nenhuma | 🔜 Planejada |
-| Dados Abertos do TSE | Candidatos, bens declarados, prestação de contas | Figuras públicas | Sim | Nenhuma (arquivos para download) | 🔜 Planejada |
+| Fonte | O que acrescenta à pesquisa | Oficial? | Autenticação | Integração |
+|---|---|---|---|---|
+| Dados de mercado | Cotação, histórico, dividendos e indicadores do ativo | A definir | A definir | 🔜 Próxima etapa |
+| BrasilAPI | Cadastro de CNPJ, CNAE, quadro societário | Não (comunitária, espelha a Receita Federal) | Nenhuma | ✅ Pronta |
+| Portal da Transparência (CGU) | Contratos, sanções (CEIS/CNEP), acordos de leniência | Sim | Chave gratuita via conta Gov.br | ✅ Pronta |
+| [Dados Abertos da CVM](https://dados.cvm.gov.br) | Cadastro das companhias, demonstrações financeiras, formulário de referência | Sim | Nenhuma (arquivos para download) | 🔜 Planejada |
+| API Pública do DataJud (CNJ) | Metadados e movimentações de processos | Sim | Chave pública (wiki do CNJ) | 🔜 Planejada |
+| Dados Abertos da Câmara e do Senado | Gastos parlamentares pagos à empresa | Sim | Nenhuma | 💡 Em estudo |
 
 ⚠️ **Sobre o DataJud:** a API pública não expõe os dados das partes, então não é possível buscar processos por CNPJ ou por nome. O projeto consultará processos a partir do número informado nos registros de sanções. Muitas sanções vêm de processos **administrativos**, que não estão no DataJud; por isso, só serão consultados os números no padrão do CNJ (20 dígitos).
+
+## 🚦 Situação atual
+
+As consultas por **CNPJ**, que são a base do enriquecimento, estão prontas: cadastro, contratos, sanções e acordos de leniência. A entrada por **ticker** e o cruzamento são as próximas etapas.
 
 ## 🛠️ Tecnologias
 
 - **Java 21** + **Spring Boot 4**
 - **Spring Web MVC** / **RestClient** para expor a API e consumir as APIs públicas
 - **Spring Data JPA** + **MySQL** para persistência e cache das consultas (em preparação)
+- **Spring Batch** para importar os arquivos CSV da CVM (planejado)
 - **springdoc-openapi** (Swagger UI) para documentar e testar os endpoints
 - **Lombok** para reduzir código repetitivo
 - **Maven multi-módulo** para organizar o projeto em módulos
-- **Spring Batch** (opcional, no futuro) para importar os arquivos do TSE e fazer atualizações em lote
 
 ## 📁 Estrutura do projeto
 
@@ -87,7 +115,7 @@ Cruzamento-de-Dados-P-blicos/
 ├── pom.xml              # agregador: lista os módulos
 ├── parent-project/
 │   └── pom.xml          # pai: versão do Java, dependências e plugins comuns
-├── datacross/           # módulo Empresas (aplicação Spring Boot)
+├── datacross/           # consultas por CNPJ (aplicação Spring Boot)
 │   └── src/main/java/br/com/datacross/
 │       ├── config/      # RestClient e propriedades das APIs
 │       ├── controller/  # endpoints REST e documentação do Swagger
@@ -139,7 +167,9 @@ cd datacross
 
 Com a aplicação no ar, a documentação interativa fica em `http://localhost:8080/swagger-ui.html`.
 
-## 🔗 Endpoints disponíveis
+## 📡 Endpoints
+
+### Disponíveis
 
 | Método | Endpoint | Descrição |
 |---|---|---|
@@ -192,83 +222,87 @@ GET http://localhost:8080/transparencias/findAcordosLeniencia?cnpjSancionado=421
 ]
 ```
 
-### Endpoints planejados
+### Planejado: relatório do ticker
 
-- `GET /api/empresas/{cnpj}/relatorio`
-- `GET /api/parlamentares/{id}/relatorio`
+```
+GET /api/ativos/{ticker}/relatorio
+```
 
-Formato previsto para o relatório de empresas (valores ilustrativos):
+Formato previsto, resumido e com valores ilustrativos:
 
 ```json
 {
-  "cnpj": "33000167000101",
-  "razaoSocial": "PETROLEO BRASILEIRO S A PETROBRAS",
-  "situacaoCadastral": "ATIVA",
-  "contratosFederais": { "quantidade": 0, "valorTotal": 0.0 },
+  "ticker": "BRKM5",
+  "ativo": { "preco": 0.0, "moeda": "BRL", "fonte": "Dados de mercado" },
+  "empresa": {
+    "cnpj": "42150391000170",
+    "razaoSocial": "BRASKEM S.A",
+    "fonte": "BrasilAPI"
+  },
+  "contratosFederais": { "quantidade": 0, "valorTotal": 0.0, "fonte": "Portal da Transparência" },
   "sancoes": [],
-  "acordosLeniencia": [],
+  "acordosLeniencia": [
+    { "id": 900001, "situacao": "Em Execução", "fonte": "Portal da Transparência" }
+  ],
   "processos": [],
+  "ligacoes": [
+    {
+      "de": "Empresa 42150391000170",
+      "para": "Acordo de leniência 900001",
+      "tipo": "DIRETA",
+      "criterio": "mesmo CNPJ"
+    }
+  ],
   "alertas": []
 }
 ```
 
 ## 🗺️ Roadmap
 
-### Módulo 1: Empresas
+### Etapa 1: Consultas por CNPJ
 
-- [x] Consulta de CNPJ na BrasilAPI
-- [x] Integração com o Portal da Transparência: contratos por CNPJ
-- [x] Integração com o Portal da Transparência: sanções (CEIS e CNEP) e acordos de leniência
-- [ ] Relatório consolidado com alertas
+- [x] Cadastro e quadro societário na BrasilAPI
+- [x] Contratos no Portal da Transparência
+- [x] Sanções (CEIS e CNEP) e acordos de leniência
+
+### Etapa 2: Entrada por ticker
+
+- [ ] Integração com uma fonte de dados de mercado
+- [ ] Identificação do CNPJ a partir do ticker
+- [ ] Relatório do ticker reunindo as fontes já integradas
 - [ ] Tratamento global de erros
-- [ ] Persistência das consultas no MySQL
-- [ ] Integração com o DataJud a partir dos números de processo das sanções
 
-### Módulo 2: Figuras públicas
+### Etapa 3: Cruzamento
 
-- [ ] Integração com a API da Câmara: deputados e cota parlamentar
-- [ ] Integração com a API do Senado: senadores e despesas
-- [ ] Importação dos dados abertos do TSE: bens e doações de campanha
-- [ ] Cruzamento de fornecedores e doadores com o Módulo 1
-- [ ] Relatório consolidado da atuação pública
+- [ ] Modelo de objetos e ligações no MySQL
+- [ ] Classificação das ligações (direta, derivada, contextual)
+- [ ] Busca por filiais pela raiz do CNPJ
+- [ ] Alertas, como "contrato vigente e sanção ativa"
+
+### Etapa 4: Mais fontes
+
+- [ ] Importação dos arquivos da CVM com Spring Batch
+- [ ] DataJud, a partir dos números de processo das sanções
+- [ ] Gastos parlamentares pagos à empresa (Câmara e Senado)
+- [ ] Suporte a FIIs e outros fundos
 
 ### Geral
 
 - [ ] Cache das consultas e controle de limite de requisições (HTTP 429)
 - [ ] Testes automatizados das integrações
-- [ ] Interface web simples para consulta
+- [ ] Interface web com visualização das ligações em grafo
 
 ## ⚖️ Ética e conformidade
 
 O projeto trata apenas dados públicos e segue a LGPD, que exige que o uso de dados de acesso público respeite a finalidade e o interesse público que justificaram sua divulgação.
 
-### Princípios gerais
-
-- **Fatos, não conclusões.** Os relatórios mostram o que foi encontrado e de onde veio, por exemplo "gasto X em tal data, fonte Y". Um dado atípico não é prova de irregularidade, e constar em um processo ou cadastro não significa culpa.
+- **Fatos, não conclusões.** O relatório mostra o que foi encontrado e de onde veio. Um dado atípico não é prova de irregularidade, e constar em um processo ou cadastro não significa culpa.
+- **Identificadores oficiais.** As entidades são ligadas por CNPJ, ticker ou número de processo, nunca apenas por nome, para evitar homônimos.
+- **O foco é a empresa.** O sistema não cria perfis de pessoas. Sócios aparecem somente dentro do relatório da empresa consultada, e parlamentares, apenas pelos gastos públicos que envolvam essa empresa.
+- **Neutralidade.** As mesmas análises se aplicam a todas as empresas e a todos os partidos.
 - **Termos de uso respeitados.** O projeto segue os termos de cada API, incluindo o do DataJud, que proíbe usar a API para coletar dados pessoais de terceiros sem consentimento.
-- **Identificadores oficiais.** As entidades são ligadas por CNPJ ou por IDs oficiais (Câmara, Senado, TSE), nunca apenas por nome, para evitar associar pessoas inocentes por homonímia.
 
-### Pessoas físicas
-
-O sistema **não cria perfis de cidadãos comuns**. Pessoas físicas aparecem apenas em dois contextos:
-
-- **Sócios de empresas**, exibidos somente dentro do relatório da empresa consultada;
-- **Figuras públicas** (parlamentares e candidatos), analisadas exclusivamente no exercício da função pública.
-
-| ✅ Escopo do projeto | ❌ Fora do escopo |
-|---|---|
-| Gastos com dinheiro público | Endereço, telefone e contatos pessoais |
-| Votações e proposições | Família e vida pessoal |
-| Bens declarados e doações de campanha | Dados de saúde, religião ou orientação |
-| Empresas ligadas e seus contratos públicos | Familiares que não são figuras públicas |
-
-### Neutralidade
-
-As mesmas análises são aplicadas a todas as figuras públicas, independentemente de partido ou posição política.
-
-## 🔭 Visão de futuro
-
-Este projeto é a primeira etapa de uma ideia maior: um motor de análise que cruze mais fontes públicas (dados da CVM, diários oficiais, notícias) e organize tudo em um grafo de conhecimento.
+📉 **Este projeto não é recomendação de investimento.** As informações têm fim educacional e informativo.
 
 ## 👤 Autor
 
