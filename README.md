@@ -307,7 +307,7 @@ O projeto trata apenas dados públicos e segue a LGPD, que exige que o uso de da
 ## 👤 Autor
 
 **Alex Tavares de Oliveira**
-Estudante de Análise e Desenvolvimento de Sistemas, UniFECAF
+Formado em Análise e Desenvolvimento de Sistemas, UniFECAF
 GitHub: [@Alexx1943](https://github.com/Alexx1943)
 
 ## 📄 Licença
